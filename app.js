@@ -46,8 +46,12 @@
     deckName: 'My Custom Deck',
     accentColor: '#1a4d3a',
     cardBg: '#fbf8f2',
+    cardBgMode: '#fbf8f2', // '#fbf8f2' | '#ffffff' | '#111111' | 'transparent' | 'custom'
     numberStyle: 'classic',
     suitStyle: 'classic',
+    indexSize: 22,
+    blackSuitColor: '#1f2d2d',
+    redSuitColor: '#c0392b',
     backStyle: 'classic',
     backColor: '#1a4d3a',
     backText: '',
@@ -70,10 +74,17 @@
     deckName: $('deck-name'),
     accentColor: $('accent-color'),
     accentColorValue: $('accent-color-value'),
+    cardBgMode: $('card-bg-mode'),
+    cardBgCustomWrap: $('card-bg-custom-wrap'),
     cardBg: $('card-bg'),
     cardBgValue: $('card-bg-value'),
     numberStyle: $('number-style'),
+    indexSize: $('index-size'),
     suitStyle: $('suit-style'),
+    blackSuitColor: $('black-suit-color'),
+    blackSuitColorValue: $('black-suit-color-value'),
+    redSuitColor: $('red-suit-color'),
+    redSuitColorValue: $('red-suit-color-value'),
     backStyle: $('back-style'),
     backColor: $('back-color'),
     backColorValue: $('back-color-value'),
@@ -105,7 +116,47 @@
   }
 
   function suitColor(suit) {
-    return suit.color === 'red' ? '#c0392b' : '#1f2d2d';
+    return suit.color === 'red' ? (state.redSuitColor || '#c0392b') : (state.blackSuitColor || '#1f2d2d');
+  }
+
+  function cardSurfaceFill() {
+    // For transparent cards we keep a subtle paper fill for on-screen preview friendliness
+    // but actual SVG uses transparent fill (handled in render functions).
+    return state.cardBg === 'transparent' ? '#ffffff' : state.cardBg;
+  }
+
+  function panelFill() {
+    // Used for small label backplates on face cards so they remain readable on dark/transparent cards.
+    if (state.cardBg === 'transparent') return '#ffffff';
+    return state.cardBg;
+  }
+
+  function hexToRgb(hex) {
+    if (!hex || typeof hex !== 'string') return null;
+    const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function isDark(hex) {
+    const rgb = hexToRgb(hex);
+    if (!rgb) return false;
+    // perceived luminance
+    const l = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+    return l < 0.45;
+  }
+
+  function artPanelFill() {
+    if (state.cardBg === 'transparent') return '#f7f3ea';
+    if (isDark(state.cardBg)) return 'rgba(255,255,255,0.06)';
+    return '#f7f3ea';
+  }
+
+  function artPanelFillStrong() {
+    if (state.cardBg === 'transparent') return '#efeae0';
+    if (isDark(state.cardBg)) return 'rgba(255,255,255,0.10)';
+    return '#efeae0';
   }
 
   function escapeXml(str) {
@@ -211,11 +262,16 @@
     const isFace = FACE_RANKS.includes(rank);
     const color = suitColor(suit);
     const bg = state.cardBg;
+    const isTransparent = bg === 'transparent';
+    const baseFill = isTransparent ? 'none' : bg;
+    const borderStroke = isTransparent ? 'rgba(120,120,120,0.35)' : '#d8d0c2';
+    const innerBorderStroke = isTransparent ? 'rgba(120,120,120,0.20)' : '#e8e1d5';
     const numberFont = fontFamilyForNumberStyle(state.numberStyle);
     const numberWeight = fontWeightForNumberStyle(state.numberStyle);
-    const sFontSize = suitFontSize(state.suitStyle, 18);
+    const indexFontSize = Number(state.indexSize) || 22;
+    const cornerSuitSize = suitFontSize(state.suitStyle, Math.max(12, Math.round(indexFontSize * 0.72)));
+    const cornerSuitY = Math.round(indexFontSize * 1.18);
     const sOpacity = suitOpacity(state.suitStyle);
-    const cornerSuitSize = suitFontSize(state.suitStyle, 16);
 
     const inner = isFace
       ? renderFaceArt(rank, suit, defs)
@@ -232,20 +288,20 @@
   </defs>
   <g clip-path="url(#${defs.clipId})">
     <!-- Card base -->
-    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="${CARD_R}" ry="${CARD_R}" fill="${escapeXml(bg)}"/>
-    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="${CARD_R - 0.5}" ry="${CARD_R - 0.5}" fill="none" stroke="#d8d0c2" stroke-width="1"/>
-    <rect x="6" y="6" width="${CARD_W - 12}" height="${CARD_H - 12}" rx="8" ry="8" fill="none" stroke="#e8e1d5" stroke-width="1"/>
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="${CARD_R}" ry="${CARD_R}" fill="${escapeXml(baseFill)}"/>
+    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="${CARD_R - 0.5}" ry="${CARD_R - 0.5}" fill="none" stroke="${borderStroke}" stroke-width="1"/>
+    <rect x="6" y="6" width="${CARD_W - 12}" height="${CARD_H - 12}" rx="8" ry="8" fill="none" stroke="${innerBorderStroke}" stroke-width="1"/>
 
     <!-- Top-left corner -->
-    <g transform="translate(18, 22)">
-      <text x="0" y="0" font-family="${escapeXml(numberFont)}" font-size="22" font-weight="${numberWeight}" fill="${color}" text-anchor="middle" dominant-baseline="hanging">${escapeXml(rank)}</text>
-      <text x="0" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="${cornerSuitSize}" fill="${color}" text-anchor="middle" dominant-baseline="hanging" opacity="${sOpacity}">${suit.symbol}</text>
+    <g transform="translate(20, 20)">
+      <text x="0" y="0" font-family="${escapeXml(numberFont)}" font-size="${indexFontSize}" font-weight="${numberWeight}" fill="${color}" text-anchor="middle" dominant-baseline="hanging">${escapeXml(rank)}</text>
+      <text x="0" y="${cornerSuitY}" font-family="Georgia, 'Times New Roman', serif" font-size="${cornerSuitSize}" fill="${color}" text-anchor="middle" dominant-baseline="hanging" opacity="${sOpacity}">${suit.symbol}</text>
     </g>
 
     <!-- Bottom-right corner (rotated) -->
-    <g transform="translate(${CARD_W - 18}, ${CARD_H - 22}) rotate(180)">
-      <text x="0" y="0" font-family="${escapeXml(numberFont)}" font-size="22" font-weight="${numberWeight}" fill="${color}" text-anchor="middle" dominant-baseline="hanging">${escapeXml(rank)}</text>
-      <text x="0" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="${cornerSuitSize}" fill="${color}" text-anchor="middle" dominant-baseline="hanging" opacity="${sOpacity}">${suit.symbol}</text>
+    <g transform="translate(${CARD_W - 20}, ${CARD_H - 20}) rotate(180)">
+      <text x="0" y="0" font-family="${escapeXml(numberFont)}" font-size="${indexFontSize}" font-weight="${numberWeight}" fill="${color}" text-anchor="middle" dominant-baseline="hanging">${escapeXml(rank)}</text>
+      <text x="0" y="${cornerSuitY}" font-family="Georgia, 'Times New Roman', serif" font-size="${cornerSuitSize}" fill="${color}" text-anchor="middle" dominant-baseline="hanging" opacity="${sOpacity}">${suit.symbol}</text>
     </g>
 
     <!-- Center art -->
@@ -343,9 +399,10 @@
     }
 
     // Label at bottom of frame
+    const plateFill = panelFill();
     const labelBlock = `
     <g>
-      <rect x="${cx - 58}" y="${fy + fh - 28}" width="116" height="22" rx="3" fill="${escapeXml(state.cardBg)}" opacity="0.92"/>
+      <rect x="${cx - 58}" y="${fy + fh - 28}" width="116" height="22" rx="3" fill="${escapeXml(plateFill)}" opacity="0.92"/>
       <rect x="${cx - 58}" y="${fy + fh - 28}" width="116" height="22" rx="3" fill="none" stroke="${color}" stroke-width="0.6" opacity="0.5"/>
       <text x="${cx}" y="${fy + fh - 14}" font-family="${escapeXml(numberFont)}" font-size="9.5" font-weight="700" fill="${color}" text-anchor="middle" dominant-baseline="central" letter-spacing="1.5">${escapeXml(truncate(label, 16).toUpperCase())}</text>
     </g>`;
@@ -361,12 +418,12 @@
     // A soft backing so transparent images look ok
     return `
       ${frame}
-      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="#efeae0"/>
+      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="${escapeXml(artPanelFillStrong())}"/>
       <image href="${escapeXml(image)}" x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" preserveAspectRatio="xMidYMid slice"/>
       <!-- subtle frame edge -->
       <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="none" stroke="${color}" stroke-width="0.5" opacity="0.25"/>
       <!-- bottom fade for label readability -->
-      <rect x="${fx + 5}" y="${fy + fh - 55}" width="${fw - 10}" height="50" rx="4" fill="${escapeXml(state.cardBg)}" opacity="0.55"/>
+      <rect x="${fx + 5}" y="${fy + fh - 55}" width="${fw - 10}" height="50" rx="4" fill="${escapeXml(panelFill())}" opacity="0.55"/>
       ${innerCorners}
       <g transform="translate(${cx}, ${fy + 22})">
         <text x="0" y="0" font-family="Georgia, serif" font-size="16" fill="#ffffff" text-anchor="middle" dominant-baseline="hanging" opacity="0.95" style="paint-order:stroke;stroke:${color};stroke-width:3px;stroke-linejoin:round;">${suit.symbol}</text>
@@ -375,11 +432,11 @@
   }
 
   function renderPortraitPlaceholder(rank, suit, ctx) {
-    const { fx, fy, fw, fh, cx, cy, color, accent, numberFont, frame, innerCorners } = ctx;
+    const { fx, fy, fw, fh, cx, cy, color, numberFont, frame, innerCorners } = ctx;
     const initial = (rank || '?').charAt(0);
     return `
       ${frame}
-      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="#f3eee5"/>
+      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="${escapeXml(artPanelFillStrong())}"/>
       <!-- portrait silhouette placeholder -->
       <circle cx="${cx}" cy="${cy - 28}" r="38" fill="${color}" opacity="0.08"/>
       <circle cx="${cx}" cy="${cy - 34}" r="18" fill="${color}" opacity="0.18"/>
@@ -393,7 +450,7 @@
   }
 
   function renderClassicFace(rank, suit, ctx) {
-    const { fx, fy, fw, fh, cx, cy, color, accent, numberFont, frame, innerCorners } = ctx;
+    const { fx, fy, fw, fh, cx, cy, color, numberFont, frame, innerCorners } = ctx;
     const initial = (ctx.label || rank).charAt(0).toUpperCase();
     const crown = rank === 'K'
       ? renderCrown(cx, cy - 78, color)
@@ -401,13 +458,13 @@
 
     return `
       ${frame}
-      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="#f7f3ea"/>
+      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="${escapeXml(artPanelFill())}"/>
       <!-- Decorative panel -->
       <rect x="${cx - 48}" y="${cy - 60}" width="96" height="130" rx="48" fill="${color}" opacity="0.04"/>
       <rect x="${cx - 48}" y="${cy - 60}" width="96" height="130" rx="48" fill="none" stroke="${color}" stroke-width="0.8" opacity="0.25"/>
       ${crown}
       <!-- Monogram circle -->
-      <circle cx="${cx}" cy="${cy + 2}" r="34" fill="${escapeXml(state.cardBg)}" stroke="${color}" stroke-width="1.2" opacity="1"/>
+      <circle cx="${cx}" cy="${cy + 2}" r="34" fill="${escapeXml(panelFill())}" stroke="${color}" stroke-width="1.2" opacity="1"/>
       <circle cx="${cx}" cy="${cy + 2}" r="29" fill="none" stroke="${color}" stroke-width="0.6" opacity="0.4"/>
       <text x="${cx}" y="${cy + 4}" font-family="${escapeXml(numberFont)}" font-size="34" font-weight="700" fill="${color}" text-anchor="middle" dominant-baseline="central">${escapeXml(initial)}</text>
       <!-- Suit ornaments -->
@@ -426,7 +483,7 @@
     const initial = (ctx.label || rank).charAt(0).toUpperCase();
     return `
       ${frame}
-      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="#faf8f3"/>
+      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="${escapeXml(artPanelFill())}"/>
       <line x1="${cx}" y1="${fy + 30}" x2="${cx}" y2="${cy - 58}" stroke="${color}" stroke-width="0.8" opacity="0.25"/>
       <line x1="${cx}" y1="${cy + 60}" x2="${cx}" y2="${fy + fh - 36}" stroke="${color}" stroke-width="0.8" opacity="0.25"/>
       <text x="${cx}" y="${cy - 8}" font-family="${escapeXml(numberFont)}" font-size="72" font-weight="700" fill="${color}" text-anchor="middle" dominant-baseline="central" opacity="0.9">${escapeXml(initial)}</text>
@@ -440,11 +497,11 @@
   }
 
   function renderBannerFace(rank, suit, ctx) {
-    const { fx, fy, fw, fh, cx, cy, color, accent, numberFont, frame, innerCorners } = ctx;
+    const { fx, fy, fw, fh, cx, cy, color, numberFont, frame, innerCorners } = ctx;
     const initial = (ctx.label || rank).charAt(0).toUpperCase();
     return `
       ${frame}
-      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="#f8f5ee"/>
+      <rect x="${fx + 5}" y="${fy + 5}" width="${fw - 10}" height="${fh - 10}" rx="4" fill="${escapeXml(artPanelFill())}"/>
       <!-- Diamond background motif -->
       <g opacity="0.06" fill="${color}">
         <polygon points="${cx},${cy - 90} ${cx + 55},${cy} ${cx},${cy + 90} ${cx - 55},${cy}"/>
@@ -501,6 +558,9 @@
     const idPrefix = options.idPrefix || `back-${Math.random().toString(36).slice(2, 7)}`;
     const backColor = state.backColor || '#1a4d3a';
     const bg = state.cardBg;
+    const isTransparent = bg === 'transparent';
+    const baseFill = isTransparent ? 'none' : bg;
+    const borderStroke = isTransparent ? 'rgba(120,120,120,0.35)' : '#d8d0c2';
     const pattern = state.backStyle;
     const text = (state.backText || '').trim();
 
@@ -574,8 +634,8 @@
     </clipPath>
   </defs>
   <g clip-path="url(#${idPrefix}-clip)">
-    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="${CARD_R}" ry="${CARD_R}" fill="${escapeXml(bg)}"/>
-    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="${CARD_R - 0.5}" ry="${CARD_R - 0.5}" fill="none" stroke="#d8d0c2" stroke-width="1"/>
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="${CARD_R}" ry="${CARD_R}" fill="${escapeXml(baseFill)}"/>
+    <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="${CARD_R - 0.5}" ry="${CARD_R - 0.5}" fill="none" stroke="${borderStroke}" stroke-width="1"/>
     ${patternContent}
     ${centerEmblem}
     ${textBlock}
@@ -684,7 +744,7 @@
   // EXPORT / DOWNLOAD
   // --------------------------------------------------
   function downloadCardSVG(svgString, filename) {
-    // Render at 2x for a nice print-quality PNG
+    // Render at high resolution for a nice print-quality PNG
     const scale = 3;
     const width = CARD_W * scale;
     const height = CARD_H * scale;
@@ -698,9 +758,11 @@
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
-      // White base (helps some viewers)
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
+      // Keep transparency when card background is transparent; otherwise use a white base.
+      if (state.cardBg !== 'transparent') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+      }
       ctx.drawImage(img, 0, 0, width, height);
       URL.revokeObjectURL(url);
       canvas.toBlob((blob) => {
@@ -788,9 +850,24 @@
       renderDebounced();
     });
 
-    // Card bg
+    // Card background mode
+    dom.cardBgMode.addEventListener('change', (e) => {
+      const mode = e.target.value;
+      state.cardBgMode = mode;
+      if (mode === 'custom') {
+        dom.cardBgCustomWrap.style.display = 'block';
+        state.cardBg = dom.cardBg.value;
+      } else {
+        dom.cardBgCustomWrap.style.display = 'none';
+        state.cardBg = mode; // hex or 'transparent'
+      }
+      render();
+    });
+
+    // Custom card bg
     dom.cardBg.addEventListener('input', (e) => {
       state.cardBg = e.target.value;
+      state.cardBgMode = 'custom';
       dom.cardBgValue.textContent = e.target.value;
       renderDebounced();
     });
@@ -801,10 +878,28 @@
       render();
     });
 
+    // Index size
+    dom.indexSize.addEventListener('change', (e) => {
+      state.indexSize = parseInt(e.target.value, 10) || 22;
+      render();
+    });
+
     // Suit style
     dom.suitStyle.addEventListener('change', (e) => {
       state.suitStyle = e.target.value;
       render();
+    });
+
+    // Suit colors
+    dom.blackSuitColor.addEventListener('input', (e) => {
+      state.blackSuitColor = e.target.value;
+      dom.blackSuitColorValue.textContent = e.target.value;
+      renderDebounced();
+    });
+    dom.redSuitColor.addEventListener('input', (e) => {
+      state.redSuitColor = e.target.value;
+      dom.redSuitColorValue.textContent = e.target.value;
+      renderDebounced();
     });
 
     // Back style
@@ -934,8 +1029,12 @@
     state.deckName = 'My Custom Deck';
     state.accentColor = '#1a4d3a';
     state.cardBg = '#fbf8f2';
+    state.cardBgMode = '#fbf8f2';
     state.numberStyle = 'classic';
     state.suitStyle = 'classic';
+    state.indexSize = 22;
+    state.blackSuitColor = '#1f2d2d';
+    state.redSuitColor = '#c0392b';
     state.backStyle = 'classic';
     state.backColor = '#1a4d3a';
     state.backText = '';
@@ -951,10 +1050,21 @@
     dom.previewTitle.textContent = state.deckName;
     dom.accentColor.value = state.accentColor;
     dom.accentColorValue.textContent = state.accentColor;
-    dom.cardBg.value = state.cardBg;
-    dom.cardBgValue.textContent = state.cardBg;
+
+    dom.cardBgMode.value = state.cardBgMode;
+    dom.cardBgCustomWrap.style.display = state.cardBgMode === 'custom' ? 'block' : 'none';
+    dom.cardBg.value = (state.cardBgMode === 'custom') ? state.cardBg : '#fbf8f2';
+    dom.cardBgValue.textContent = dom.cardBg.value;
+
     dom.numberStyle.value = state.numberStyle;
+    dom.indexSize.value = String(state.indexSize);
     dom.suitStyle.value = state.suitStyle;
+
+    dom.blackSuitColor.value = state.blackSuitColor;
+    dom.blackSuitColorValue.textContent = state.blackSuitColor;
+    dom.redSuitColor.value = state.redSuitColor;
+    dom.redSuitColorValue.textContent = state.redSuitColor;
+
     dom.backStyle.value = state.backStyle;
     dom.backColor.value = state.backColor;
     dom.backColorValue.textContent = state.backColor;

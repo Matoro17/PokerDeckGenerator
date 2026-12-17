@@ -59,12 +59,40 @@
             </label>
             <label class="field">
               <span class="field-label">Card background</span>
+              <select id="card-bg-mode" class="input">
+                <option value="#fbf8f2" selected>Ivory</option>
+                <option value="#ffffff">White</option>
+                <option value="#111111">Black</option>
+                <option value="transparent">Transparent</option>
+                <option value="custom">Custom color…</option>
+              </select>
+            </label>
+          </div>
+          <div class="field" id="card-bg-custom-wrap" style="display:none;">
+            <span class="field-label">Custom background color</span>
+            <div class="color-input-wrap">
+              <input type="color" id="card-bg" class="input-color" value="#fbf8f2">
+              <span class="color-value" id="card-bg-value">#fbf8f2</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Black suits color (♠ ♣)</span>
               <div class="color-input-wrap">
-                <input type="color" id="card-bg" class="input-color" value="#fbf8f2">
-                <span class="color-value" id="card-bg-value">#fbf8f2</span>
+                <input type="color" id="black-suit-color" class="input-color" value="#1f2d2d">
+                <span class="color-value" id="black-suit-color-value">#1f2d2d</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Red suits color (♥ ♦)</span>
+              <div class="color-input-wrap">
+                <input type="color" id="red-suit-color" class="input-color" value="#c0392b">
+                <span class="color-value" id="red-suit-color-value">#c0392b</span>
               </div>
             </label>
           </div>
+
           <label class="field">
             <span class="field-label">Number / index style</span>
             <select id="number-style" class="input">
@@ -74,14 +102,26 @@
               <option value="rounded">Rounded</option>
             </select>
           </label>
-          <label class="field">
-            <span class="field-label">Suit symbol style</span>
-            <select id="suit-style" class="input">
-              <option value="classic">Classic</option>
-              <option value="minimal">Minimal (outline feel)</option>
-              <option value="bold">Bold &amp; large</option>
-            </select>
-          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Index size</span>
+              <select id="index-size" class="input">
+                <option value="16">Small</option>
+                <option value="22" selected>Default</option>
+                <option value="28">Large</option>
+                <option value="34">Extra large</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Suit symbol style</span>
+              <select id="suit-style" class="input">
+                <option value="classic">Classic</option>
+                <option value="minimal">Minimal (outline feel)</option>
+                <option value="bold">Bold &amp; large</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <div class="panel-section">
@@ -187,7 +227,7 @@
         </div>
 
         <div class="panel-section panel-section-footer">
-          <p class="tip"><span class="tip-icon" aria-hidden="true">✦</span> Tip: Use <strong>Print deck</strong> and choose “Save as PDF” in your browser to export a printable file.</p>
+          <p class="tip"><span class="tip-icon" aria-hidden="true">✦</span> Tip: For a black deck, set <strong>Card background</strong> to Black and <strong>Black suits color</strong> to a light tone (white/silver) so ♠♣ remain visible. Use <strong>Transparent</strong> for PNG overlays.</p>
         </div>
       </aside>
 
