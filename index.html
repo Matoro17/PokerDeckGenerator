@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poker Deck Generator</title>
+  <meta name="description" content="Create a customized poker deck with personalized face cards and suit styles. Ready to print or share.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="mark-suit mark-spade">♠</span>
+          <span class="mark-suit mark-heart">♥</span>
+          <span class="mark-suit mark-diamond">♦</span>
+          <span class="mark-suit mark-club">♣</span>
+        </div>
+        <div>
+          <p class="brand-eyebrow">Custom Souvenir Studio</p>
+          <h1>Poker Deck Generator</h1>
+          <p class="brand-tagline">Design a personalized 52-card deck with your own face cards, suit styles, and colors — right in your browser.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary" id="btn-reset" type="button" title="Reset all settings to defaults">Reset</button>
+        <button class="btn btn-primary" id="btn-print" type="button" title="Print the full deck">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+          Print deck
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel panel-controls" aria-label="Customization controls">
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-num">01</span>
+            <div>
+              <h2>Deck theme</h2>
+              <p class="section-hint">Set the overall look and feel.</p>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">Deck name</span>
+            <input type="text" id="deck-name" class="input" value="My Custom Deck" maxlength="40" placeholder="e.g. Wedding Souvenir">
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Accent color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="accent-color" class="input-color" value="#1a4d3a">
+                <span class="color-value" id="accent-color-value">#1a4d3a</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Card background</span>
+              <div class="color-input-wrap">
+                <input type="color" id="card-bg" class="input-color" value="#fbf8f2">
+                <span class="color-value" id="card-bg-value">#fbf8f2</span>
+              </div>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">Number / index style</span>
+            <select id="number-style" class="input">
+              <option value="classic">Classic serif</option>
+              <option value="modern">Modern sans</option>
+              <option value="elegant">Elegant display</option>
+              <option value="rounded">Rounded</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Suit symbol style</span>
+            <select id="suit-style" class="input">
+              <option value="classic">Classic</option>
+              <option value="minimal">Minimal (outline feel)</option>
+              <option value="bold">Bold &amp; large</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-num">02</span>
+            <div>
+              <h2>Face cards</h2>
+              <p class="section-hint">Personalize the King, Queen, and Jack. Upload a photo or pick a built-in style.</p>
+            </div>
+          </div>
+
+          <div class="face-tabs" role="tablist" aria-label="Face card type">
+            <button class="face-tab active" role="tab" aria-selected="true" data-face="J" id="tab-J">Jack</button>
+            <button class="face-tab" role="tab" aria-selected="false" data-face="Q" id="tab-Q">Queen</button>
+            <button class="face-tab" role="tab" aria-selected="false" data-face="K" id="tab-K">King</button>
+          </div>
+
+          <div class="face-config" id="face-config">
+            <label class="field">
+              <span class="field-label">Display name on card</span>
+              <input type="text" id="face-label" class="input" value="Jack" maxlength="20" placeholder="e.g. Jack / Groom / Alex">
+            </label>
+            <label class="field">
+              <span class="field-label">Face art style</span>
+              <select id="face-style" class="input">
+                <option value="classic">Classic (crown &amp; monogram)</option>
+                <option value="portrait">Portrait frame (for photos)</option>
+                <option value="minimal">Minimal monogram</option>
+                <option value="banner">Banner emblem</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Photo / custom image <span class="field-optional">(optional)</span></span>
+              <div class="upload-row">
+                <label class="btn btn-secondary btn-upload" for="face-image">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Upload image
+                </label>
+                <input type="file" id="face-image" accept="image/*" class="sr-only">
+                <button type="button" class="btn btn-ghost" id="face-image-clear">Remove</button>
+              </div>
+              <p class="field-note" id="face-image-name">No image selected. The built-in style will be used.</p>
+            </label>
+            <label class="field">
+              <span class="field-label">Apply image to</span>
+              <select id="face-scope" class="input">
+                <option value="all">All suits (same image)</option>
+                <option value="per-suit">Each suit separately</option>
+              </select>
+            </label>
+            <div class="per-suit-uploads" id="per-suit-uploads" aria-label="Per-suit image uploads">
+              <p class="field-note">Upload a different image for each suit (optional). Falls back to the main image or built-in style.</p>
+              <div class="suit-upload-grid">
+                <label class="suit-upload-item">
+                  <span class="suit-upload-label"><span class="suit-red">♥</span> Hearts</span>
+                  <input type="file" accept="image/*" class="suit-file-input input-file-compact" data-suit="hearts">
+                </label>
+                <label class="suit-upload-item">
+                  <span class="suit-upload-label"><span class="suit-red">♦</span> Diamonds</span>
+                  <input type="file" accept="image/*" class="suit-file-input input-file-compact" data-suit="diamonds">
+                </label>
+                <label class="suit-upload-item">
+                  <span class="suit-upload-label"><span class="suit-black">♣</span> Clubs</span>
+                  <input type="file" accept="image/*" class="suit-file-input input-file-compact" data-suit="clubs">
+                </label>
+                <label class="suit-upload-item">
+                  <span class="suit-upload-label"><span class="suit-black">♠</span> Spades</span>
+                  <input type="file" accept="image/*" class="suit-file-input input-file-compact" data-suit="spades">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-num">03</span>
+            <div>
+              <h2>Card back</h2>
+              <p class="section-hint">Design the back of your deck.</p>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">Back style</span>
+            <select id="back-style" class="input">
+              <option value="classic">Classic crosshatch</option>
+              <option value="diamonds">Diamond lattice</option>
+              <option value="minimal">Minimal border</option>
+              <option value="solid">Solid accent</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Back color</span>
+            <div class="color-input-wrap">
+              <input type="color" id="back-color" class="input-color" value="#1a4d3a">
+              <span class="color-value" id="back-color-value">#1a4d3a</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Back text <span class="field-optional">(optional)</span></span>
+            <input type="text" id="back-text" class="input" value="" maxlength="24" placeholder="e.g. Est. 2026">
+          </label>
+        </div>
+
+        <div class="panel-section panel-section-footer">
+          <p class="tip"><span class="tip-icon" aria-hidden="true">✦</span> Tip: Use <strong>Print deck</strong> and choose “Save as PDF” in your browser to export a printable file.</p>
+        </div>
+      </aside>
+
+      <section class="panel panel-preview" aria-label="Deck preview">
+        <div class="preview-top">
+          <div>
+            <p class="preview-eyebrow">Live preview</p>
+            <h2 class="preview-title" id="preview-title">My Custom Deck</h2>
+          </div>
+          <div class="preview-controls">
+            <label class="field field-inline">
+              <span class="field-label">Show</span>
+              <select id="preview-filter" class="input input-compact">
+                <option value="all">Full deck (52)</option>
+                <option value="faces">Face cards (J, Q, K)</option>
+                <option value="aces">Aces</option>
+                <option value="numbers">Number cards</option>
+                <option value="hearts">Hearts</option>
+                <option value="diamonds">Diamonds</option>
+                <option value="clubs">Clubs</option>
+                <option value="spades">Spades</option>
+                <option value="back">Card back</option>
+              </select>
+            </label>
+            <label class="field field-inline">
+              <span class="field-label">Size</span>
+              <input type="range" id="card-size" min="90" max="180" value="130" class="range">
+            </label>
+          </div>
+        </div>
+
+        <div class="preview-note" id="preview-note">
+          <span class="preview-count" id="preview-count">52 cards</span>
+          <span class="preview-note-sep">·</span>
+          <span>Click a card to download it as a PNG.</span>
+        </div>
+
+        <div class="card-grid" id="card-grid" aria-live="polite">
+          <!-- Cards rendered by JS -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>Poker Deck Generator</strong> — a static, browser-based tool. Your images stay on your device.</p>
+      <p class="footer-muted">Made for custom souvenirs &amp; gifts. Works offline once loaded.</p>
+    </footer>
+  </div>
+
+  <!-- Hidden template used for high-res export -->
+  <div id="export-stage" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
